@@ -1,3 +1,0 @@
-Testing deployment repository access
-Timestamp: 2026-12-16
-This file is a test to verify push access to the deployment repository.

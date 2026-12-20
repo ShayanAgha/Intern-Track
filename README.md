@@ -105,7 +105,7 @@ docker compose build --no-cache web
 docker compose up -d
 ```
 
-See [`DOCKER_HUB_DEPLOYMENT.md`](DOCKER_HUB_DEPLOYMENT.md) for publishing your customized version.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the complete developer workflow and customization guide.
 
 | Command | Purpose |
 |---|---|
@@ -298,14 +298,27 @@ The full control list with test evidence is in [`docs/security_checklist.md`](do
 └── manage.py
 ```
 
+## Publishing to Docker Hub
+
+If you want to publish your own version:
+
+```bash
+docker login
+docker tag intern-track-web yourusername/interntrack:1.0.0
+docker push yourusername/interntrack:1.0.0
+```
+
+Then others can deploy with:
+```bash
+docker pull yourusername/interntrack:1.0.0
+```
+
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | **Developer guide**: How to fork, customize, test, and contribute |
-| [`PUBLISH_GUIDE.md`](PUBLISH_GUIDE.md) | **Publishing guide**: Quick steps to publish your version to Docker Hub |
-| [`DOCKER_HUB_DEPLOYMENT.md`](DOCKER_HUB_DEPLOYMENT.md) | **Deployment guide**: Comprehensive publishing and institutional deployment instructions |
-| [`docs/assumptions.md`](docs/assumptions.md) | Design decisions and working assumptions for each phase |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Developer guide for forking, customizing, testing, and contributing |
+| [`docs/assumptions.md`](docs/assumptions.md) | Design decisions and working assumptions |
 | [`docs/architecture.md`](docs/architecture.md) | Entity-relationship and workflow diagrams |
 | [`docs/security_checklist.md`](docs/security_checklist.md) | Security controls mapped to tests |
 | [`docs/limitations.md`](docs/limitations.md) | Known limitations and deliberate trade-offs |
