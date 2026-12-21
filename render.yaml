@@ -1,0 +1,79 @@
+# Render Blueprint — deploys web service + Postgres + Redis in one click.
+# Dashboard: New → Blueprint → connect this repo.
+#
+# Notes:
+# - The `disk` block requires a PAID instance plan (free plan = ephemeral filesystem,
+#   uploaded files are lost on every deploy). Delete the `disk` block and the
+#   MEDIA_ROOT/PRIVATE_MEDIA_ROOT env vars to stay on the free tier.
+# - DJANGO_ALLOWED_HOSTS is set to sync:false so Render prompts you for the
+#   real *.onrender.com hostname on first deploy.
+
+services:
+  - type: web
+    name: intern-track
+    runtime: python
+    plan: starter # free tier cannot attach disks; see note above
+    buildCommand: pip install -r requirements/base.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /
+    disk:
+      name: media-data
+      mountPath: /opt/render/project/src/media_data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_HTTPS
+        value: "1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false # enter your <service>.onrender.com hostname in the dashboard
+      - key: TIME_ZONE
+        value: Asia/Karachi
+      - key: MEDIA_ROOT
+        value: /opt/render/project/src/media_data/media
+      - key: PRIVATE_MEDIA_ROOT
+        value: /opt/render/project/src/media_data/private
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: intern-track-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: intern-track-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: intern-track-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: intern-track-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: intern-track-db
+          property: port
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: intern-track-redis
+          property: connectionString
+      # CACHE_REDIS_URL intentionally unset: base.py derives it as REDIS_URL + /1
+
+databases:
+  - name: intern-track-db
+    plan: free # NOTE: Render free Postgres expires after ~30 days; use a paid plan for permanence
+    databaseName: interntrack
+    user: interntrack
+
+keyvalue:
+  - name: intern-track-redis
+    plan: free # 25 MB is plenty for channel layer + cache at small scale
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: [] # only allow internal connections
