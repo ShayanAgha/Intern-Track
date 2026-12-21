@@ -1,26 +1,21 @@
+# Render Blueprint — deploys web service + Postgres + Key Value (Redis).
+# Dashboard: New → Blueprint → connect this repo.
+#
+# Notes:
+# - Docker runtime is used; `dockerCommand` overrides the Dockerfile CMD,
+#   which waits for a host named `db` that does not exist on Render.
+# - No persistent disk: the free plan has an ephemeral filesystem, so uploaded
+#   files (CVs, logos, private media) are lost on every deploy/restart.
+# - DJANGO_ALLOWED_HOSTS is "*" for zero-friction deploys; tighten it to your
+#   exact *.onrender.com hostname in the dashboard once you know it.
+
 services:
-  # PostgreSQL Database
-  - type: pserv
-    name: interntrack-db
-    plan: free
-    region: oregon
-    databaseName: interntrack
-    databaseUser: interntrack
-    
-  # Redis Cache
-  - type: redis
-    name: interntrack-redis
-    plan: free
-    region: oregon
-    ipAllowList: []
-    maxmemoryPolicy: allkeys-lru
-  
-  # Web Service
   - type: web
     name: interntrack-web
     runtime: docker
     plan: free
     region: oregon
+    dockerCommand: sh -c "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT config.asgi:application"
     healthCheckPath: /
     envVars:
       - key: DJANGO_SETTINGS_MODULE
@@ -33,6 +28,8 @@ services:
         value: "1"
       - key: DJANGO_ALLOWED_HOSTS
         value: "*"
+      - key: TIME_ZONE
+        value: Asia/Karachi
       - key: POSTGRES_DB
         fromDatabase:
           name: interntrack-db
@@ -55,11 +52,21 @@ services:
           property: port
       - key: REDIS_URL
         fromService:
+          type: keyvalue
           name: interntrack-redis
-          type: redis
           property: connectionString
-      - key: CACHE_REDIS_URL
-        fromService:
-          name: interntrack-redis
-          type: redis
-          property: connectionString
+      # CACHE_REDIS_URL intentionally unset: base.py derives it as REDIS_URL + /1
+
+  - type: keyvalue
+    name: interntrack-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: interntrack-db
+    plan: free # NOTE: Render free Postgres expires after ~30 days
+    region: oregon
+    databaseName: interntrack
+    user: interntrack
