@@ -10,10 +10,9 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends netcat-openbsd && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /install /usr/local
 COPY . .
-RUN pip install --no-cache-dir -r requirements/dev.txt
 RUN python manage.py collectstatic --noinput
 RUN addgroup --system app && adduser --system --ingroup app app && mkdir -p /app/media /app/private_media /app/staticfiles && chown -R app:app /app
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "until nc -z db 5432; do echo 'Waiting for database'; sleep 1; done; python manage.py migrate --noinput && daphne -b 0.0.0.0 -p 8000 config.asgi:application"]
+CMD ["sh", "-c", "until nc -z ${POSTGRES_HOST:-db} ${POSTGRES_PORT:-5432}; do echo 'Waiting for database'; sleep 1; done; python manage.py migrate --noinput && daphne -b 0.0.0.0 -p ${PORT:-8000} config.asgi:application"]
 

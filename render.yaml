@@ -15,7 +15,9 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    dockerCommand: sh -c "python manage.py migrate --noinput && daphne -b 0.0.0.0 -p $PORT config.asgi:application"
+    # No dockerCommand: Render mangles multi-word dockerCommand values (exit 127).
+    # The Dockerfile CMD handles migrate + daphne and reads POSTGRES_HOST/PORT
+    # and PORT from the environment, so it works on Render and docker-compose.
     healthCheckPath: /
     envVars:
       - key: DJANGO_SETTINGS_MODULE
