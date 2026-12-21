@@ -248,3 +248,82 @@ def test_create_officer_refuses_weak_password():
                 "--full-name=Placement Officer",
             )
     assert not User.objects.filter(email="officer@example.edu").exists()
+
+
+@pytest.mark.django_db
+@override_settings(BOOTSTRAP_TOKEN="")
+def test_bootstrap_officer_disabled_without_token(client):
+    response = client.get("/setup/officer/")
+    assert response.status_code == 404
+
+
+@pytest.mark.django_db
+@override_settings(BOOTSTRAP_TOKEN="s3cret-token")
+def test_bootstrap_officer_rejects_wrong_token(client):
+    response = client.post(
+        "/setup/officer/",
+        {
+            "token": "wrong",
+            "email": "officer@example.edu",
+            "full_name": "Placement Officer",
+            "password": "InternTrack#2026",
+        },
+    )
+    assert response.status_code == 403
+    assert not User.objects.filter(email="officer@example.edu").exists()
+
+
+@pytest.mark.django_db
+@override_settings(BOOTSTRAP_TOKEN="s3cret-token")
+def test_bootstrap_officer_creates_officer(client):
+    response = client.post(
+        "/setup/officer/",
+        {
+            "token": "s3cret-token",
+            "email": "Officer@Example.edu",
+            "full_name": "Placement Officer",
+            "password": "InternTrack#2026",
+        },
+    )
+    assert response.status_code == 302
+    user = User.objects.get(email="officer@example.edu")
+    assert user.role == User.Role.OFFICER
+    assert user.is_staff
+
+
+@pytest.mark.django_db
+@override_settings(BOOTSTRAP_TOKEN="s3cret-token")
+def test_bootstrap_officer_refuses_second_officer(client):
+    User.objects.create_user(
+        email="existing@example.edu",
+        password="InternTrack#2026",
+        full_name="Existing Officer",
+        role=User.Role.OFFICER,
+    )
+    response = client.post(
+        "/setup/officer/",
+        {
+            "token": "s3cret-token",
+            "email": "officer@example.edu",
+            "full_name": "Placement Officer",
+            "password": "InternTrack#2026",
+        },
+    )
+    assert response.status_code == 404
+    assert not User.objects.filter(email="officer@example.edu").exists()
+
+
+@pytest.mark.django_db
+@override_settings(BOOTSTRAP_TOKEN="s3cret-token")
+def test_bootstrap_officer_validates_password(client):
+    response = client.post(
+        "/setup/officer/",
+        {
+            "token": "s3cret-token",
+            "email": "officer@example.edu",
+            "full_name": "Placement Officer",
+            "password": "12345",
+        },
+    )
+    assert response.status_code == 400
+    assert not User.objects.filter(email="officer@example.edu").exists()

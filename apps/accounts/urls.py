@@ -22,4 +22,5 @@ urlpatterns = [
         name="password_change_done",
     ),
     path("employer/pending/", views.employer_pending, name="employer_pending"),
+    path("setup/officer/", views.bootstrap_officer, name="bootstrap_officer"),
 ]

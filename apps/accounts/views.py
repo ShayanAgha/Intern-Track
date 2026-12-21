@@ -1,10 +1,14 @@
-import logging
 import hashlib
+import hmac
+import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
+from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.views import LogoutView, PasswordChangeView
-from django.http import HttpResponseRedirect
+from django.core.exceptions import ValidationError
+from django.http import Http404, HttpResponseForbidden, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -148,6 +152,54 @@ def employer_pending(request):
         "accounts/employer_pending.html",
         {"company": getattr(request.user, "company", None)},
     )
+
+
+def bootstrap_officer(request):
+    """One-time officer signup for hosts without shell access.
+
+    Active only while BOOTSTRAP_TOKEN is configured; refuses to run once any
+    officer account exists. Remove the env var after first use.
+    """
+    token = getattr(settings, "BOOTSTRAP_TOKEN", "")
+    if not token:
+        raise Http404
+    if User.objects.filter(role=User.Role.OFFICER).exists():
+        raise Http404
+    if request.method != "POST":
+        return render(request, "accounts/bootstrap_officer.html")
+    if not hmac.compare_digest(request.POST.get("token", ""), token):
+        return HttpResponseForbidden("Invalid bootstrap token.")
+    email = request.POST.get("email", "").strip().lower()
+    full_name = request.POST.get("full_name", "").strip()
+    password = request.POST.get("password", "")
+    errors = {}
+    if not email:
+        errors["email"] = "Email is required."
+    elif User.objects.filter(email__iexact=email).exists():
+        errors["email"] = "An account with that email already exists."
+    if not full_name:
+        errors["full_name"] = "Full name is required."
+    try:
+        validate_password(password)
+    except ValidationError as exc:
+        errors["password"] = " ".join(exc.messages)
+    if errors:
+        return render(
+            request,
+            "accounts/bootstrap_officer.html",
+            {"errors": errors, "email": email, "full_name": full_name},
+            status=400,
+        )
+    user = User.objects.create_user(
+        email=email,
+        password=password,
+        full_name=full_name,
+        role=User.Role.OFFICER,
+        is_staff=True,
+    )
+    record_event(request, "officer_bootstrapped", actor=user, target=user)
+    messages.success(request, f"Placement officer {email} created. Please log in.")
+    return redirect("login")
 
 
 def registration_options(request):

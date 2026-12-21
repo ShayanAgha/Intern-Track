@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Officer setup | InternTrack{% endblock %}{% block content %}<section class="auth-page">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <h1 class="mt-3">Placement Officer Setup</h1>
+      <p class="auth-lead">One-time bootstrap. This page only works while a bootstrap token is configured.</p>
+    </div>
+
+    {% if errors %}
+      <div class="alert alert-danger" role="alert">
+        {% for field, error in errors.items %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate class="mt-4">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label class="form-label" for="token">Bootstrap token</label>
+        <input type="password" class="form-control" id="token" name="token" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="email">Email</label>
+        <input type="email" class="form-control" id="email" name="email" value="{{ email|default:'' }}" required>
+        {% if errors.email %}<div class="text-danger small mt-1">{{ errors.email }}</div>{% endif %}
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="full_name">Full name</label>
+        <input type="text" class="form-control" id="full_name" name="full_name" value="{{ full_name|default:'' }}" required>
+        {% if errors.full_name %}<div class="text-danger small mt-1">{{ errors.full_name }}</div>{% endif %}
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+        {% if errors.password %}<div class="text-danger small mt-1">{{ errors.password }}</div>{% endif %}
+      </div>
+      <button class="btn btn-primary w-100 btn-lg mt-3" type="submit">Create officer account</button>
+    </form>
+  </div>
+</section>{% endblock %}

@@ -121,3 +121,6 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
+# One-time officer bootstrap for hosts without shell access (e.g. Render free tier).
+# Leave unset/empty to disable the /setup/officer/ endpoint entirely.
+BOOTSTRAP_TOKEN = os.getenv("BOOTSTRAP_TOKEN", "")
