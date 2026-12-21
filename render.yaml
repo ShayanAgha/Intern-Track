@@ -2,17 +2,14 @@ services:
   # PostgreSQL Database
   - type: pserv
     name: interntrack-db
-    env: docker
     plan: free
     region: oregon
-    ipAllowList: []
     
   # Redis Cache
   - type: redis
     name: interntrack-redis
     plan: free
     region: oregon
-    ipAllowList: []
     maxmemoryPolicy: allkeys-lru
   
   # Web Service
