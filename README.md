@@ -10,6 +10,7 @@
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Technology](#technology)
 - [Quick start (Docker)](#quick-start-docker)
@@ -25,6 +26,16 @@
 - [Documentation](#documentation)
 - [Troubleshooting](#troubleshooting)
 - [Project status](#project-status)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![InternTrack screenshot 1](docs/screenshots/screenshot-01.png) | ![InternTrack screenshot 2](docs/screenshots/screenshot-02.png) |
+| ![InternTrack screenshot 3](docs/screenshots/screenshot-03.png) | ![InternTrack screenshot 4](docs/screenshots/screenshot-04.png) |
+| ![InternTrack screenshot 5](docs/screenshots/screenshot-05.png) | ![InternTrack screenshot 6](docs/screenshots/screenshot-06.png) |
+| ![InternTrack screenshot 7](docs/screenshots/screenshot-07.png) | ![InternTrack screenshot 8](docs/screenshots/screenshot-08.png) |
+| ![InternTrack screenshot 9](docs/screenshots/screenshot-09.png) | ![InternTrack screenshot 10](docs/screenshots/screenshot-10.png) |
 
 ## Features
 
